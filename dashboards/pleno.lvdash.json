@@ -1,0 +1,389 @@
+{
+  "datasets": [
+    {
+      "name": "mensal",
+      "displayName": "Cotação média por mês",
+      "queryLines": [
+        "SELECT mes grupo, media valor FROM pleno_cambio.gold.cambio_mensal WHERE year(mes)=2025 ORDER BY mes"
+      ]
+    },
+    {
+      "name": "faixas",
+      "displayName": "Dias publicados por faixa de R$ 0,25",
+      "queryLines": [
+        "SELECT cast(piso_brl as string) grupo, quantidade valor FROM pleno_cambio.gold.cambio_por_faixa WHERE ano=2025 ORDER BY piso_brl"
+      ]
+    },
+    {
+      "name": "custo_brl",
+      "displayName": "Desembolso simulado",
+      "queryLines": [
+        "SELECT concat('T',trimestre) grupo, custo_brl valor FROM pleno_cambio.gold.cambio_trimestral WHERE ano=2025 ORDER BY trimestre"
+      ]
+    },
+    {
+      "name": "quantidade",
+      "displayName": "Dias publicados",
+      "queryLines": [
+        "SELECT concat('T',trimestre) grupo, quantidade valor FROM pleno_cambio.gold.cambio_trimestral WHERE ano=2025 ORDER BY trimestre"
+      ]
+    },
+    {
+      "name": "controle_dia",
+      "displayName": "Câmbio · Silver e três Gold",
+      "queryLines": [
+        "SELECT 'Silver' grupo, count(*) valor FROM pleno_cambio.silver.cotacoes WHERE year(dia)=2025 UNION ALL SELECT 'mensal' grupo, sum(quantidade) valor FROM pleno_cambio.gold.cambio_mensal WHERE year(mes)=2025 UNION ALL SELECT 'trimestral' grupo, sum(quantidade) valor FROM pleno_cambio.gold.cambio_trimestral WHERE ano=2025 UNION ALL SELECT 'por_faixa' grupo, sum(quantidade) valor FROM pleno_cambio.gold.cambio_por_faixa WHERE ano=2025"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "preco",
+      "displayName": "Preço do dólar",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "preco-intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Preço do dólar · 2025\n",
+                "\n",
+                "SGS 1 • Venda em reais por dólar. Cada dia publicado tem o mesmo peso na média mensal."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "viz-mensal",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mensal",
+                  "fields": [
+                    {
+                      "name": "grupo",
+                      "expression": "`grupo`"
+                    },
+                    {
+                      "name": "valor",
+                      "expression": "`valor`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "grupo",
+                  "displayName": "Mês",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "valor",
+                  "displayName": "R$ / US$",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cotação média por mês"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "viz-faixas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "faixas",
+                  "fields": [
+                    {
+                      "name": "grupo",
+                      "expression": "`grupo`"
+                    },
+                    {
+                      "name": "valor",
+                      "expression": "`valor`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "grupo",
+                  "displayName": "Piso da faixa (R$)",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "valor",
+                  "displayName": "Dias",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Dias publicados por faixa de R$ 0,25"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "caixa",
+      "displayName": "Planejamento de caixa",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "caixa-intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Planejamento de caixa · 2025\n",
+                "\n",
+                "Cenário histórico de compra de US$ 10 mil por dia publicado. O desembolso varia com a cotação e a quantidade de dias."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "viz-custo_brl",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "custo_brl",
+                  "fields": [
+                    {
+                      "name": "grupo",
+                      "expression": "`grupo`"
+                    },
+                    {
+                      "name": "valor",
+                      "expression": "`valor`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "grupo",
+                  "displayName": "Trimestre",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "valor",
+                  "displayName": "R$",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Desembolso simulado"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "viz-quantidade",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "quantidade",
+                  "fields": [
+                    {
+                      "name": "grupo",
+                      "expression": "`grupo`"
+                    },
+                    {
+                      "name": "valor",
+                      "expression": "`valor`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "grupo",
+                  "displayName": "Trimestre",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "valor",
+                  "displayName": "Dias",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Dias publicados"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "controle",
+      "displayName": "Reconciliação",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "controle-intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Reconciliação · 2025\n",
+                "\n",
+                "Cada barra representa o mesmo universo dentro da fonte. As quatro alturas devem coincidir. A auditoria local verifica também grupos e medidas."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "viz-controle_dia",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "controle_dia",
+                  "fields": [
+                    {
+                      "name": "grupo",
+                      "expression": "`grupo`"
+                    },
+                    {
+                      "name": "valor",
+                      "expression": "`valor`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "grupo",
+                  "displayName": "Grão",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "valor",
+                  "displayName": "Registros",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Câmbio · Silver e três Gold"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ]
+}

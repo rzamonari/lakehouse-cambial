@@ -1,0 +1,8 @@
+.databricks/
+__pycache__/
+*.pyc
+.env
+dados/
+*.zip
+.venv/
+.ruff_cache/

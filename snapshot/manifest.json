@@ -1,0 +1,23 @@
+{
+  "ano": 2025,
+  "origem": "Unity Catalog (SGS1)",
+  "auditado_utc": "2026-12-18T03:08:49.456971+00:00",
+  "tabelas": {
+    "cambio_mensal": {
+      "linhas": 12,
+      "sha256": "8f6592e0a0812d18ca89627fcf5ee35c18302f3d76d7a637c3438b1232a3fbdb"
+    },
+    "cambio_por_faixa": {
+      "linhas": 4,
+      "sha256": "2746b6b3413ec92bbf78d0e24acfaa6168ea296825d98623f8fbf9a1dce72d49"
+    },
+    "cambio_trimestral": {
+      "linhas": 4,
+      "sha256": "cf2afc8500752a7b9119f06424712ffff7d2eacca4ef41f12eb6f180d3163a0c"
+    },
+    "cotacoes": {
+      "linhas": 252,
+      "sha256": "b2404f359df956e25e07ecc9b0cf9be2d5ccfb220250db8a22bc8a9359521654"
+    }
+  }
+}

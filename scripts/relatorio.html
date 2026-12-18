@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakehouse Cambial | Pleno 2025</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#112d32;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1130px;margin:auto;padding:28px 5%}header{background:#0c3035;color:white}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+nav{font-size:14px;padding-bottom:30px;border-bottom:1px solid #ffffff36}a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none}
+nav strong{letter-spacing:4px;color:#97e5c8}h1{font:normal clamp(38px,5.5vw,72px)/1.04 Georgia;letter-spacing:-.04em;margin:28px 0 14px}
+h2{font:normal clamp(26px,3.5vw,39px)/1.12 Georgia;letter-spacing:-.03em;margin:8px 0 15px}
+header p{color:#c1d9d8}p{max-width:78ch}section{padding:28px 0;border-bottom:1px solid #bacbc5}
+small{font-weight:700;color:#14685f;letter-spacing:1.4px;text-transform:uppercase;font-size:12px}
+select,input{background:white;padding:10px 12px;color:inherit;border:1px solid #b8c6c3;border-radius:6px;font:inherit;max-width:155px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0;gap:12px}.kpis div,figure{background:white;padding:20px;border-radius:10px;margin:0}
+.kpis b{display:block;font-size:clamp(20px,2.6vw,32px);letter-spacing:-.04em}figure{overflow:auto}svg{display:block;width:100%;min-width:620px}
+figcaption,footer{font-size:14px;color:#496665}table{width:100%;border-collapse:collapse}td,th{padding:10px 5px;border-bottom:1px solid #ccd8d2;text-align:right}td:first-child,th:first-child{text-align:left}
+details{margin-top:18px;overflow:auto}summary{cursor:pointer;font-weight:650}footer{padding:24px 0}button{background:#c7f6c7;border:none;padding:10px 16px;border-radius:20px;color:#123734;cursor:pointer}
+@media(max-width:650px){.kpis{grid-template-columns:1fr}.kpis div{padding:12px}figure{padding:12px}table{font-size:13px}nav{gap:10px}}
+@media print{nav,button{display:none}section,figure{break-inside:avoid}svg{min-width:0}}
+</style>
+<header><div><nav><strong>PLENO / 25</strong><a href="#cambio">Câmbio</a><a href="#teste">Estimativas</a><a href="#dados">Auditoria</a><button onclick="print()">Imprimir</button></nav>
+<h1>Quanto custou comprar<br>dólares em 2025?</h1>
+<p>Compare o preço médio e o desembolso de uma compra diária.</p></div></header>
+<main><section id="cambio"><small>01 / Banco Central · SGS 1</small><h2>Preço e volume de compras</h2>
+<div class="row"><label>Período <select id="tri"><option value="0">Ano completo</option><option value="1">1º trimestre</option><option value="2">2º trimestre</option><option value="3">3º trimestre</option><option value="4">4º trimestre</option></select></label>
+<label>US$ por dia cotado <input id="usd" type="number" min="1" max="100000000" value="10000"></label></div>
+<div id="res" class="kpis" aria-live="polite"></div>
+<figure><b>Venda média mensal · R$ por US$ 1</b><div id="linha"></div><figcaption>O eixo vertical mostra a faixa das médias mensais. O cálculo do período pondera cada mês pelos dias publicados.</figcaption></figure>
+<p id="explica"></p><p>Simulação histórica sem tarifas, impostos ou spread adicional. O trimestre mais caro por dólar pode ter desembolso menor se tiver menos dias de compra.</p></section>
+<section id="teste"><small>02 / Teste temporal · outubro a dezembro</small><h2>Qual estimativa errou menos?</h2>
+<p>Para cada dia cotado, estimei o dólar com valores dos dias anteriores. A comparação usa as mesmas datas para os três métodos. Quanto menor o erro, melhor.</p>
+<table><thead><tr><th>Histórico usado</th><th>Dias de teste</th><th>MAE (R$)</th><th>RMSE (R$)</th></tr></thead><tbody id="erros"></tbody></table>
+<p id="vencedor"></p><details><summary>Como interpretar o teste</summary><p>MAE é o erro absoluto médio por dólar. RMSE é a raiz da média dos erros ao quadrado e dá maior peso a desvios grandes. A janela avança após cada observação, sem incluir o dia estimado. O snapshot pode incorporar revisões posteriores. Um trimestre de teste não demonstra desempenho futuro.</p></details></section>
+<section id="dados"><small>03 / Engenharia de dados</small><h2>Da API aos indicadores</h2>
+<p>12 arquivos mensais por fonte → Auto Loader → Bronze Delta → Silver com revisão mais recente → três Gold por fonte.</p>
+<p>As 252 cotações do Banco Central foram mantidas.</p>
+<table><thead><tr><th>Tabela</th><th>Linhas</th><th>Itens representados</th></tr></thead><tbody id="tabelas"></tbody></table>
+<p id="audit"></p><p>As Gold agrupam o mesmo universo de maneiras diferentes. Somar as contagens de tabelas distintas multiplicaria o total.</p></section>
+<footer>Fontes: <a href="https://dadosabertos.bcb.gov.br/dataset/1-taxa-de-cambio---livre---dolar-americano-venda---diario">Banco Central do Brasil</a> · Recorte histórico de 2025</footer></main>
+<script>
+const d=__DADOS__, el=id=>document.getElementById(id), num=(v,k=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:k,maximumFractionDigits:k}),mes='Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez'.split(' ');
+function plot(id,vs,offset,line){
+ const lo=line?Math.min(...vs)-.06:0,hi=Math.max(...vs)+(line?.06:0),step=840/vs.length,x=i=>64+step*(i+.5),y=v=>212-170*(v-lo)/(hi-lo||1);
+ let svg='<svg viewBox="0 0 930 256" role="img" aria-label="'+(line?'Média mensal do dólar':'Média mensal')+'" fill="#183b41" font-size="14" text-anchor="middle">';
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;svg+='<path stroke="#e1e9e7" d="M64 '+y(v)+'h840"/><text x="30" y="'+(y(v)+4)+'">'+num(v,line?2:0)+'</text>'}
+ if(line)svg+='<polyline fill="none" stroke="#067e70" stroke-width="3" points="'+vs.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+ vs.forEach((v,i)=>{svg+=line?'<circle fill="#067e70" cx="'+x(i)+'" cy="'+y(v)+'" r="5"/>':'<rect fill="'+(v===hi?'#b3532b':'#16645f')+'" x="'+(x(i)-21)+'" width="42" y="'+y(v)+'" height="'+(212-y(v))+'" rx="3"/>';svg+='<text x="'+x(i)+'" y="'+(y(v)-12)+'">'+num(v,line?4:0)+'</text><text x="'+x(i)+'" y="238">'+mes[offset+i]+'</text>'});
+ el(id).innerHTML=svg+'</svg>'
+}
+function cambio(){
+ const t=+el('tri').value,i=t?(t-1)*3:0,a=d.m.slice(i,t?i+3:12),n=a.reduce((s,r)=>s+r[0],0),total=a.reduce((s,r)=>s+r[0]*r[1],0),p=a.map(r=>r[1]),usd=+el('usd').value;
+ el('res').innerHTML=[['Dias publicados',n],['Média diária','R$ '+num(total/n,4)],['Custo simulado',usd>=1&&usd<=1e8?'R$ '+num(total*usd,2):'Valor inválido']].map(r=>'<div>'+r[0]+'<b>'+r[1]+'</b></div>').join('');
+ plot('linha',p,i,true);el('explica').textContent='Maior média em '+mes[i+p.indexOf(Math.max(...p))]+' e menor em '+mes[i+p.indexOf(Math.min(...p))]+'. Diferença de R$ '+num(Math.max(...p)-Math.min(...p),4)+' por dólar.'
+}
+const tr=r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>',metodo=n=>n===1?'Última cotação':'Média de '+n+' dias';
+el('erros').innerHTML=d.teste.map(r=>tr([metodo(r[0]),r[1],num(r[2],5),num(r[3],5)])).join('');
+const best=d.teste.reduce((a,b)=>a[2]<b[2]?a:b);
+el('vencedor').textContent=metodo(best[0])+' teve o menor erro absoluto médio. Em US$ 10 mil, equivale a R$ '+num(best[2]*10000,2)+' de erro médio por compra.';
+el('tabelas').innerHTML=d.tabelas.map(r=>tr([r[0],num(r[1]),num(r[2])])).join('');
+el('audit').textContent='Auditoria do snapshot em '+d.data.split('-').reverse().join('/')+' (UTC). As três Gold foram recalculadas por grupo e medida com base na Silver.';
+el('tri').onchange=cambio;el('usd').oninput=cambio;cambio();
+</script></html>

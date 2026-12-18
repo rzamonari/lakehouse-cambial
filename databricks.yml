@@ -1,0 +1,46 @@
+bundle:
+  name: lakehouse-cambial
+variables:
+  warehouse_id:
+    lookup:
+      warehouse: Serverless Starter Warehouse
+sync:
+  exclude:
+    - snapshot/**
+    - dados/**
+    - "*.zip"
+resources:
+  dashboards:
+    pleno:
+      display_name: Lakehouse Cambial | Pleno 2025
+      file_path: ./dashboards/pleno.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      embed_credentials: false
+  jobs:
+    pipeline:
+      name: lakehouse-cambial
+      max_concurrent_runs: 1
+      parameters:
+        - {name: ano, default: "2025"}
+        - {name: fonte, default: "sgs1"}
+        - {name: extrair, default: "sim"}
+        - {name: exportar, default: "nao"}
+      tasks:
+        - task_key: bronze
+          notebook_task:
+            notebook_path: ./notebooks/bronze.py
+            base_parameters: {extrair: "{{job.parameters.extrair}}", fonte: "{{job.parameters.fonte}}", ano: "{{job.parameters.ano}}"}
+        - task_key: silver
+          depends_on: [{task_key: bronze}]
+          notebook_task:
+            notebook_path: ./notebooks/silver.py
+            base_parameters: {fonte: "{{job.parameters.fonte}}", ano: "{{job.parameters.ano}}"}
+        - task_key: gold
+          depends_on: [{task_key: silver}]
+          notebook_task:
+            notebook_path: ./notebooks/gold.py
+            base_parameters: {fonte: "{{job.parameters.fonte}}", ano: "{{job.parameters.ano}}"}
+targets:
+  dev:
+    default: true
+    mode: development
