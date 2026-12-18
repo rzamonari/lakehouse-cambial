@@ -1,62 +1,115 @@
 <!doctype html>
-<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lakehouse Cambial | Pleno 2025</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lakehouse Cambial</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#112d32;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main,header>div{max-width:1130px;margin:auto;padding:28px 5%}header{background:#0c3035;color:white}
-nav,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-nav{font-size:14px;padding-bottom:30px;border-bottom:1px solid #ffffff36}a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none}
-nav strong{letter-spacing:4px;color:#97e5c8}h1{font:normal clamp(38px,5.5vw,72px)/1.04 Georgia;letter-spacing:-.04em;margin:28px 0 14px}
-h2{font:normal clamp(26px,3.5vw,39px)/1.12 Georgia;letter-spacing:-.03em;margin:8px 0 15px}
-header p{color:#c1d9d8}p{max-width:78ch}section{padding:28px 0;border-bottom:1px solid #bacbc5}
-small{font-weight:700;color:#14685f;letter-spacing:1.4px;text-transform:uppercase;font-size:12px}
-select,input{background:white;padding:10px 12px;color:inherit;border:1px solid #b8c6c3;border-radius:6px;font:inherit;max-width:155px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0;gap:12px}.kpis div,figure{background:white;padding:20px;border-radius:10px;margin:0}
-.kpis b{display:block;font-size:clamp(20px,2.6vw,32px);letter-spacing:-.04em}figure{overflow:auto}svg{display:block;width:100%;min-width:620px}
-figcaption,footer{font-size:14px;color:#496665}table{width:100%;border-collapse:collapse}td,th{padding:10px 5px;border-bottom:1px solid #ccd8d2;text-align:right}td:first-child,th:first-child{text-align:left}
-details{margin-top:18px;overflow:auto}summary{cursor:pointer;font-weight:650}footer{padding:24px 0}button{background:#c7f6c7;border:none;padding:10px 16px;border-radius:20px;color:#123734;cursor:pointer}
-@media(max-width:650px){.kpis{grid-template-columns:1fr}.kpis div{padding:12px}figure{padding:12px}table{font-size:13px}nav{gap:10px}}
-@media print{nav,button{display:none}section,figure{break-inside:avoid}svg{min-width:0}}
-</style>
-<header><div><nav><strong>PLENO / 25</strong><a href="#cambio">Câmbio</a><a href="#teste">Estimativas</a><a href="#dados">Auditoria</a><button onclick="print()">Imprimir</button></nav>
-<h1>Quanto custou comprar<br>dólares em 2025?</h1>
-<p>Compare o preço médio e o desembolso de uma compra diária.</p></div></header>
-<main><section id="cambio"><small>01 / Banco Central · SGS 1</small><h2>Preço e volume de compras</h2>
-<div class="row"><label>Período <select id="tri"><option value="0">Ano completo</option><option value="1">1º trimestre</option><option value="2">2º trimestre</option><option value="3">3º trimestre</option><option value="4">4º trimestre</option></select></label>
-<label>US$ por dia cotado <input id="usd" type="number" min="1" max="100000000" value="10000"></label></div>
-<div id="res" class="kpis" aria-live="polite"></div>
-<figure><b>Venda média mensal · R$ por US$ 1</b><div id="linha"></div><figcaption>O eixo vertical mostra a faixa das médias mensais. O cálculo do período pondera cada mês pelos dias publicados.</figcaption></figure>
-<p id="explica"></p><p>Simulação histórica sem tarifas, impostos ou spread adicional. O trimestre mais caro por dólar pode ter desembolso menor se tiver menos dias de compra.</p></section>
-<section id="teste"><small>02 / Teste temporal · outubro a dezembro</small><h2>Qual estimativa errou menos?</h2>
-<p>Para cada dia cotado, estimei o dólar com valores dos dias anteriores. A comparação usa as mesmas datas para os três métodos. Quanto menor o erro, melhor.</p>
-<table><thead><tr><th>Histórico usado</th><th>Dias de teste</th><th>MAE (R$)</th><th>RMSE (R$)</th></tr></thead><tbody id="erros"></tbody></table>
-<p id="vencedor"></p><details><summary>Como interpretar o teste</summary><p>MAE é o erro absoluto médio por dólar. RMSE é a raiz da média dos erros ao quadrado e dá maior peso a desvios grandes. A janela avança após cada observação, sem incluir o dia estimado. O snapshot pode incorporar revisões posteriores. Um trimestre de teste não demonstra desempenho futuro.</p></details></section>
-<section id="dados"><small>03 / Engenharia de dados</small><h2>Da API aos indicadores</h2>
-<p>12 arquivos mensais por fonte → Auto Loader → Bronze Delta → Silver com revisão mais recente → três Gold por fonte.</p>
-<p>As 252 cotações do Banco Central foram mantidas.</p>
-<table><thead><tr><th>Tabela</th><th>Linhas</th><th>Itens representados</th></tr></thead><tbody id="tabelas"></tbody></table>
-<p id="audit"></p><p>As Gold agrupam o mesmo universo de maneiras diferentes. Somar as contagens de tabelas distintas multiplicaria o total.</p></section>
-<footer>Fontes: <a href="https://dadosabertos.bcb.gov.br/dataset/1-taxa-de-cambio---livre---dolar-americano-venda---diario">Banco Central do Brasil</a> · Recorte histórico de 2025</footer></main>
+*{box-sizing:border-box}
+:root{--ink:#142e36;--muted:#526d77;--green:#087a65;--line:#d9e3e3;--blue:#3567b1}
+body{margin:0;font:16px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:#f2f6f6;font-variant-numeric:tabular-nums}
+header{background:#102f36;color:white}
+nav,main,footer{width:min(1220px,92%);margin:auto}
+nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+nav{min-height:76px}nav b{display:flex;gap:12px;align-items:center;font-size:20px;letter-spacing:-.5px}
+nav a{color:#c4d5db;text-decoration:none;display:inline-block;padding:24px 15px 21px;border-bottom:3px solid transparent;font-weight:600}
+nav a.active{color:#7ee6bf;border-color:#7ee6bf}
+main{padding:30px 0 22px}
+h1,h2,p{margin:0}h1{font-size:36px;font-weight:650;letter-spacing:-1.35px;margin:4px 0 0}h2{font-size:19px;letter-spacing:-.4px}
+small{color:var(--green);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+p,footer,label{color:var(--muted);font-size:15px}label{font-weight:600}
+select,input{font:inherit;font-weight:600;background:white;color:var(--ink);padding:9px 12px;border:1px solid #b8cace;border-radius:7px;margin-left:8px;max-width:154px}
+.cards,.grid{display:grid;gap:16px;margin-top:20px}
+.cards{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+article,.kpi{background:#fff;border:1px solid var(--line);border-radius:13px;min-width:0}
+article{padding:23px 24px}.kpi{padding:16px 20px}
+.kpi b{display:block;font-size:clamp(22px,2.15vw,32px);letter-spacing:-1px;margin-top:4px;font-weight:650}
+.kpi:first-child{background:#0a6559;color:white;border-color:#0a6559}.kpi:first-child p{color:#e0fff5}
+#res.cash{grid-template-columns:1fr 1fr 1.4fr 1fr}
+.chart{margin-top:15px;overflow:auto}.chart svg{width:100%;display:block;min-width:550px}
+.ranks{display:grid;gap:19px;margin:24px 0}.bar{height:11px;border-radius:3px;background:#eaf0f1;margin-top:7px}.bar i{display:block;height:100%;background:#6da09d;border-radius:3px}
+.ranks b{font-size:16px}.ranks .row{font-size:15px}
+.note{padding:14px 18px;background:#dff1eb;border-radius:9px;color:#175648;margin-top:16px;font-size:15px}
+footer{font-size:13px;padding:16px 0 24px;border-top:1px solid #d5e0e0}footer a{color:inherit}
+table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:15px 4px;border-bottom:1px solid #e3ebeb}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--muted)}
+details{margin:18px 0}summary{cursor:pointer;color:var(--green);font-weight:600}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.cards,#res.cash{grid-template-columns:1fr 1fr}nav{padding-top:12px;gap:0}nav a{padding:12px 7px;font-size:14px}h1{font-size:29px}}
+@media(max-width:560px){.cards,#res.cash{grid-template-columns:1fr 1fr;gap:8px}.kpi,article{padding:12px}.kpi b{font-size:18px}td,th,p{font-size:13px}nav a{font-size:13px;padding:12px 4px}.grid{gap:10px}article{overflow:auto}}
+</style></head>
+<body>
+<header><nav><b><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#79e3b9"/><path d="M7 24V14M14 24V9M21 24v-7M28 24V6" stroke="#12383c" stroke-width="3"/></svg>Lakehouse Cambial</b>
+<div><a id="n0" href="#cotacoes">Cotações</a><a id="n1" href="#caixa">Planejamento de caixa</a><a id="n2" href="#estimativas">Estimativas</a></div>
+<span>USD / BRL &nbsp; · &nbsp; 2025</span></nav></header>
+<main>
+<div class="row"><div><small id="kicker"></small><h1 id="title"></h1></div>
+<div id="filtros"><label>Período<select id="tri"><option value="0">Ano completo</option><option value="1">1º trimestre</option><option value="2">2º trimestre</option><option value="3">3º trimestre</option><option value="4">4º trimestre</option></select></label></div>
+<div id="compra" hidden><label>Compra diária em US$<input id="usd" type="number" min="1" max="100000000" step="1" value="10000"></label></div>
+</div>
+<div id="res" class="cards" aria-live="polite"></div>
+<div class="grid"><article><h2 id="esq"></h2><p id="legenda"></p><div id="grafico" class="chart"></div></article>
+<article><h2 id="dir"></h2><p id="unidade"></p><div id="lateral"></div></article></div>
+<div id="nota" class="note"></div>
+</main>
+<footer><span>Fonte · <a href="https://dadosabertos.bcb.gov.br/dataset/1-taxa-de-cambio---livre---dolar-americano-venda---diario">Banco Central do Brasil — SGS 1</a> &nbsp; / &nbsp; Venda diária</span><span>Lakehouse Cambial &nbsp; / &nbsp; Ricardo Zamonari</span></footer>
 <script>
-const d={"m": [[22, 6.0217727273, 5.8301, 6.2086], [20, 5.765645, 5.6979, 5.8687], [19, 5.7468105263, 5.6628, 5.8346], [20, 5.783675, 5.6067, 6.0605], [21, 5.6673857143, 5.61, 5.7375], [20, 5.547055, 5.4571, 5.6937], [23, 5.5284913043, 5.409, 5.6034], [21, 5.4469238095, 5.3928, 5.5436], [22, 5.3674090909, 5.301, 5.468], [23, 5.385526087, 5.3208, 5.4982], [19, 5.3408526316, 5.2729, 5.3948], [22, 5.4530909091, 5.2952, 5.5739]], "teste": [[1, 64, 0.023634374999999958, 0.03148659436966786], [5, 64, 0.037651250000000025, 0.048428673582909566], [20, 64, 0.05482351562499993, 0.07235072076297422]], "data": "2026-12-18", "tabelas": [["cambio_mensal", 12, 252], ["cambio_por_faixa", 4, 252], ["cambio_trimestral", 4, 252], ["cotacoes", 252, 252]]}, el=id=>document.getElementById(id), num=(v,k=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:k,maximumFractionDigits:k}),mes='Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez'.split(' ');
-function plot(id,vs,offset,line){
- const lo=line?Math.min(...vs)-.06:0,hi=Math.max(...vs)+(line?.06:0),step=840/vs.length,x=i=>64+step*(i+.5),y=v=>212-170*(v-lo)/(hi-lo||1);
- let svg='<svg viewBox="0 0 930 256" role="img" aria-label="'+(line?'Média mensal do dólar':'Média mensal')+'" fill="#183b41" font-size="14" text-anchor="middle">';
- for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;svg+='<path stroke="#e1e9e7" d="M64 '+y(v)+'h840"/><text x="30" y="'+(y(v)+4)+'">'+num(v,line?2:0)+'</text>'}
- if(line)svg+='<polyline fill="none" stroke="#067e70" stroke-width="3" points="'+vs.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
- vs.forEach((v,i)=>{svg+=line?'<circle fill="#067e70" cx="'+x(i)+'" cy="'+y(v)+'" r="5"/>':'<rect fill="'+(v===hi?'#b3532b':'#16645f')+'" x="'+(x(i)-21)+'" width="42" y="'+y(v)+'" height="'+(212-y(v))+'" rx="3"/>';svg+='<text x="'+x(i)+'" y="'+(y(v)-12)+'">'+num(v,line?4:0)+'</text><text x="'+x(i)+'" y="238">'+mes[offset+i]+'</text>'});
- el(id).innerHTML=svg+'</svg>'
+const d={"m": [[22, 6.0217727273, 5.8301, 6.2086], [20, 5.765645, 5.6979, 5.8687], [19, 5.7468105263, 5.6628, 5.8346], [20, 5.783675, 5.6067, 6.0605], [21, 5.6673857143, 5.61, 5.7375], [20, 5.547055, 5.4571, 5.6937], [23, 5.5284913043, 5.409, 5.6034], [21, 5.4469238095, 5.3928, 5.5436], [22, 5.3674090909, 5.301, 5.468], [23, 5.385526087, 5.3208, 5.4982], [19, 5.3408526316, 5.2729, 5.3948], [22, 5.4530909091, 5.2952, 5.5739]], "diario": [["02/01", 6.2086], ["03/01", 6.1563], ["06/01", 6.1119], ["07/01", 6.0741], ["08/01", 6.1321], ["09/01", 6.0896], ["10/01", 6.0965], ["13/01", 6.1079], ["14/01", 6.0671], ["15/01", 6.0377], ["16/01", 6.0322], ["17/01", 6.0609], ["20/01", 6.0498], ["21/01", 6.044], ["22/01", 5.9674], ["23/01", 5.9399], ["24/01", 5.8925], ["27/01", 5.9272], ["28/01", 5.893], ["29/01", 5.8596], ["30/01", 5.9006], ["31/01", 5.8301], ["03/02", 5.8687], ["04/02", 5.7927], ["05/02", 5.7997], ["06/02", 5.7856], ["07/02", 5.7557], ["10/02", 5.7808], ["11/02", 5.7788], ["12/02", 5.7711], ["13/02", 5.7788], ["14/02", 5.7283], ["17/02", 5.7105], ["18/02", 5.6979], ["19/02", 5.7087], ["20/02", 5.7019], ["21/02", 5.7027], ["24/02", 5.7258], ["25/02", 5.7779], ["26/02", 5.7757], ["27/02", 5.8228], ["28/02", 5.8488], ["05/03", 5.7914], ["06/03", 5.7489], ["07/03", 5.7688], ["10/03", 5.793], ["11/03", 5.8346], ["12/03", 5.8268], ["13/03", 5.8131], ["14/03", 5.7419], ["17/03", 5.7082], ["18/03", 5.6852], ["19/03", 5.6657], ["20/03", 5.6628], ["21/03", 5.7241], ["24/03", 5.7403], ["25/03", 5.6992], ["26/03", 5.7298], ["27/03", 5.7474], ["28/03", 5.766], ["31/03", 5.7422], ["01/04", 5.7051], ["02/04", 5.6923], ["03/04", 5.6067], ["04/04", 5.7777], ["07/04", 5.8877], ["08/04", 5.9368], ["09/04", 6.0605], ["10/04", 5.9115], ["11/04", 5.8737], ["14/04", 5.8425], ["15/04", 5.8707], ["16/04", 5.8808], ["17/04", 5.8559], ["22/04", 5.7496], ["23/04", 5.688], ["24/04", 5.6738], ["25/04", 5.6846], ["28/04", 5.6681], ["29/04", 5.6467], ["30/04", 5.6608], ["02/05", 5.6394], ["05/05", 5.652], ["06/05", 5.721], ["07/05", 5.7375], ["08/05", 5.686], ["09/05", 5.6511], ["12/05", 5.6822], ["13/05", 5.6262], ["14/05", 5.61], ["15/05", 5.6328], ["16/05", 5.6925], ["19/05", 5.6591], ["20/05", 5.662], ["21/05", 5.6571], ["22/05", 5.639], ["23/05", 5.6932], ["26/05", 5.6619], ["27/05", 5.6539], ["28/05", 5.6936], ["29/05", 5.6559], ["30/05", 5.7087], ["02/06", 5.6937], ["03/06", 5.6694], ["04/06", 5.6332], ["05/06", 5.5969], ["06/06", 5.5947], ["09/06", 5.576], ["10/06", 5.5557], ["11/06", 5.539], ["12/06", 5.5388], ["13/06", 5.5652], ["16/06", 5.5123], ["17/06", 5.4773], ["18/06", 5.4879], ["20/06", 5.4957], ["23/06", 5.5213], ["24/06", 5.4938], ["25/06", 5.5427], ["26/06", 5.5145], ["27/06", 5.4759], ["30/06", 5.4571], ["01/07", 5.4511], ["02/07", 5.4512], ["03/07", 5.4208], ["04/07", 5.409], ["07/07", 5.4552], ["08/07", 5.4571], ["09/07", 5.4626], ["10/07", 5.5433], ["11/07", 5.5722], ["14/07", 5.5595], ["15/07", 5.5576], ["16/07", 5.5722], ["17/07", 5.5737], ["18/07", 5.5466], ["21/07", 5.5625], ["22/07", 5.5709], ["23/07", 5.5537], ["24/07", 5.5239], ["25/07", 5.5426], ["28/07", 5.5877], ["29/07", 5.5764], ["30/07", 5.6034], ["31/07", 5.6021], ["01/08", 5.5436], ["04/08", 5.5113], ["05/08", 5.5119], ["06/08", 5.4802], ["07/08", 5.4638], ["08/08", 5.4254], ["11/08", 5.4473], ["12/08", 5.4052], ["13/08", 5.3928], ["14/08", 5.4095], ["15/08", 5.3928], ["18/08", 5.4155], ["19/08", 5.4716], ["20/08", 5.4726], ["21/08", 5.4828], ["22/08", 5.4392], ["25/08", 5.4174], ["26/08", 5.4218], ["27/08", 5.4428], ["28/08", 5.4115], ["29/08", 5.4264], ["01/09", 5.4378], ["02/09", 5.468], ["03/09", 5.4485], ["04/09", 5.4587], ["05/09", 5.3968], ["08/09", 5.4278], ["09/09", 5.4278], ["10/09", 5.4123], ["11/09", 5.3858], ["12/09", 5.3677], ["15/09", 5.3208], ["16/09", 5.3096], ["17/09", 5.3011], ["18/09", 5.301], ["19/09", 5.3276], ["22/09", 5.3457], ["23/09", 5.3063], ["24/09", 5.3112], ["25/09", 5.3425], ["26/09", 5.3445], ["29/09", 5.3229], ["30/09", 5.3186], ["01/10", 5.3208], ["02/10", 5.3449], ["03/10", 5.3498], ["06/10", 5.3226], ["07/10", 5.3363], ["08/10", 5.3427], ["09/10", 5.3538], ["10/10", 5.4446], ["13/10", 5.4629], ["14/10", 5.4982], ["15/10", 5.4464], ["16/10", 5.4354], ["17/10", 5.439], ["20/10", 5.3771], ["21/10", 5.3848], ["22/10", 5.3898], ["23/10", 5.384], ["24/10", 5.3797], ["27/10", 5.3744], ["28/10", 5.369], ["29/10", 5.3416], ["30/10", 5.385], ["31/10", 5.3843], ["03/11", 5.3505], ["04/11", 5.3846], ["05/11", 5.3798], ["06/11", 5.3451], ["07/11", 5.3567], ["10/11", 5.3181], ["11/11", 5.2729], ["12/11", 5.2885], ["13/11", 5.282], ["14/11", 5.2952], ["17/11", 5.3108], ["18/11", 5.3361], ["19/11", 5.3346], ["21/11", 5.3902], ["24/11", 5.3948], ["25/11", 5.3841], ["26/11", 5.3694], ["27/11", 5.349], ["28/11", 5.3338], ["01/12", 5.3469], ["02/12", 5.3465], ["03/12", 5.3114], ["04/12", 5.2952], ["05/12", 5.3405], ["08/12", 5.4249], ["09/12", 5.457], ["10/12", 5.4656], ["11/12", 5.4237], ["12/12", 5.4011], ["15/12", 5.3929], ["16/12", 5.4505], ["17/12", 5.5093], ["18/12", 5.5283], ["19/12", 5.516], ["22/12", 5.5389], ["23/12", 5.5643], ["24/12", 5.535], ["26/12", 5.5413], ["29/12", 5.5739], ["30/12", 5.5024], ["31/12", 5.5024]], "trimestres": [[61, 5.852152, 3569813.0], [61, 5.666061, 3456297.0], [66, 5.448844, 3596237.0], [64, 5.395489, 3453113.0]], "faixas": [[5.25, 107], [5.5, 93], [5.75, 37], [6.0, 15]], "teste": [[1, 64, 0.023634374999999958, 0.03148659436966786], [5, 64, 0.037651250000000025, 0.048428673582909566], [20, 64, 0.05482351562499993, 0.07235072076297422]], "data": "2026-12-18", "tabelas": [["cambio_mensal", 12, 252], ["cambio_por_faixa", 4, 252], ["cambio_trimestral", 4, 252], ["cotacoes", 252, 252]]};
+const el=id=>document.getElementById(id), fmt=(x,n=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const meses='Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez'.split(' ');
+const sum=a=>a.reduce((x,y)=>x+y,0),max=a=>a.indexOf(Math.max(...a));
+const texto=(id,t)=>el(id).textContent=t;
+function cards(rows){el('res').innerHTML=rows.map(([k,v])=>'<div class="kpi"><p>'+k+'</p><b>'+v+'</b></div>').join('')}
+function headings(...a){['kicker','title','esq','legenda','dir','unidade','nota'].forEach((k,i)=>texto(k,a[i]))}
+function ranks(rows,desc){
+ const top=Math.max(...rows.map(r=>r[1]));
+ el('lateral').innerHTML='<div class="ranks">'+rows.map(([k,n,v])=>'<div><div class="row"><span>'+k+'</span><b>'+v+'</b></div><div class="bar"><i style="width:'+100*n/(top||1)+'%;background:'+(n===top?'#07846e':'#88afbf')+'"></i></div></div>').join('')+'</div><p>'+desc+'</p>'
 }
-function cambio(){
- const t=+el('tri').value,i=t?(t-1)*3:0,a=d.m.slice(i,t?i+3:12),n=a.reduce((s,r)=>s+r[0],0),total=a.reduce((s,r)=>s+r[0]*r[1],0),p=a.map(r=>r[1]),usd=+el('usd').value;
- el('res').innerHTML=[['Dias publicados',n],['Média diária','R$ '+num(total/n,4)],['Custo simulado',usd>=1&&usd<=1e8?'R$ '+num(total*usd,2):'Valor inválido']].map(r=>'<div>'+r[0]+'<b>'+r[1]+'</b></div>').join('');
- plot('linha',p,i,true);el('explica').textContent='Maior média em '+mes[i+p.indexOf(Math.max(...p))]+' e menor em '+mes[i+p.indexOf(Math.min(...p))]+'. Diferença de R$ '+num(Math.max(...p)-Math.min(...p),4)+' por dólar.'
+const txt=(x,y,v,anchor='middle',c='#4b6672')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'">'+v+'</text>';
+function draw(inner){
+ el('grafico').innerHTML='<svg role="img" aria-label="'+el('esq').textContent+'" viewBox="0 0 720 286" font-size="14">'+inner+'</svg>'
 }
-const tr=r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>',metodo=n=>n===1?'Última cotação':'Média de '+n+' dias';
-el('erros').innerHTML=d.teste.map(r=>tr([metodo(r[0]),r[1],num(r[2],5),num(r[3],5)])).join('');
-const best=d.teste.reduce((a,b)=>a[2]<b[2]?a:b);
-el('vencedor').textContent=metodo(best[0])+' teve o menor erro absoluto médio. Em US$ 10 mil, equivale a R$ '+num(best[2]*10000,2)+' de erro médio por compra.';
-el('tabelas').innerHTML=d.tabelas.map(r=>tr([r[0],num(r[1]),num(r[2])])).join('');
-el('audit').textContent='Auditoria do snapshot em '+d.data.split('-').reverse().join('/')+' (UTC). As três Gold foram recalculadas por grupo e medida com base na Silver.';
-el('tri').onchange=cambio;el('usd').oninput=cambio;cambio();
-</script></html>
+function cotacoes(){
+ const t=Number(el('tri').value), start=t?(t-1)*3:0, count=t?3:12;
+ const rows=d.diario.filter(r=>+r[0].slice(-2)>start&&+r[0].slice(-2)<=start+count);
+ const a=rows.map(r=>r[1]),avg=sum(a)/a.length,lo=Math.min(...a),hi=Math.max(...a);
+ const faixa=d.faixas.map(([p])=>[p,a.filter(v=>v>=p&&v<p+.25).length]);
+ const peak=max(faixa.map(r=>r[1])),p=faixa[peak][0];
+ headings('01   /   Mercado de câmbio','Dólar de venda','Evolução diária','Reais por dólar americano  ·  Linha tracejada indica a média do período','Dias por faixa de preço','Intervalos de R$ 0,25 por dólar',
+ 'Em '+fmt(100*faixa[peak][1]/a.length,1)+'% dos dias publicados, o dólar ficou entre R$ '+fmt(p,2)+' e menos de R$ '+fmt(p+.25,2)+'. A menor cotação foi registrada em '+rows[a.indexOf(lo)][0]+' e a maior em '+rows[max(a)][0]+'.');
+ cards([['Média diária','R$ '+fmt(avg,4)],['Menor cotação','R$ '+fmt(lo,4)],['Maior cotação','R$ '+fmt(hi,4)],['Dias com cotação',a.length]]);
+ const x=i=>55+i*646/(a.length-1),min=Math.floor(lo*10)/10,top=Math.ceil(hi*10)/10,y=v=>246-220*(v-min)/(top-min||1);
+ let s='<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#38b492" stop-opacity=".35"/><stop offset="1" stop-color="#38b492" stop-opacity=".02"/></linearGradient></defs>';
+ for(let i=0;i<=5;i++){const v=min+i*(top-min)/5;s+='<path d="M55 '+y(v)+'H701" stroke="#e0e8ea"/>'+txt(42,y(v)+5,fmt(v,2),'end')}
+ const path=a.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
+ s+='<path d="'+path+' L701 246H55Z" fill="url(#fill)"/><path d="M55 '+y(avg)+'H701" stroke="#5369b7" stroke-width="1.7" stroke-dasharray="6 5"/><path d="'+path+'" fill="none" stroke="#087a65" stroke-width="2.6" stroke-linejoin="round"/>';
+ rows.forEach(([date,v],i)=>{if(i===0||rows[i-1][0].slice(-2)!==date.slice(-2))s+=txt(x(i),273,meses[+date.slice(-2)-1]);
+ s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(v===lo||v===hi?5:3)+'" fill="'+(v===lo||v===hi?'#163e53':'transparent')+'"><title>'+date+' · R$ '+fmt(v,4)+'</title></circle>'});
+ draw(s);ranks(faixa.map(([p,n])=>[fmt(p,2)+' a '+fmt(p+.25,2),n,n+' dias']),'Cada faixa inclui o limite inferior e exclui o superior.');
+}
+function barras(labels,values,format,destaque=max(values)){
+ const top=Math.max(...values),step=680/values.length;
+ let s='<path d="M20 239H700" stroke="#bcd0d6"/>';
+ values.forEach((v,i)=>{const x=20+step*(i+.5),h=186*v/(top||1),w=step*.56;
+ s+='<rect x="'+(x-w/2)+'" y="'+(239-h)+'" width="'+w+'" height="'+h+'" rx="6" fill="'+(i===destaque?'#177c69':'#88afbf')+'"/>'+txt(x,226-h,format(v),'middle','#0f3f44')+txt(x,267,labels[i])});draw(s)
+}
+function caixa(){
+ const usd=Number(el('usd').value),ok=Number.isInteger(usd)&&usd>=1&&usd<=1e8;
+ const q=d.trimestres, labels=q.map((_,i)=>(i+1)+'º trim.'),cost=q.map(r=>r[2]*(ok?usd:0)/10000),days=sum(q.map(r=>r[0]));
+ headings('02   /   Simulação histórica','Planejamento de caixa','Desembolso por trimestre','Reais  ·  Compras em todos os dias com cotação publicada','Dias de compra','Quantidade por trimestre',ok?'O maior preço médio ocorreu no 1º trimestre. Já o 3º teve cinco dias de compra a mais e exigiu R$ '+fmt(cost[2]-cost[0],2)+' adicionais em relação ao 1º.':'Informe um valor inteiro entre 1 e 100.000.000.');
+ cards([['Dólares no ano',ok?'US$ '+fmt(usd*days):'Valor inválido'],['Dias de compra',days],['Desembolso anual',ok?'R$ '+fmt(sum(cost),2):'—'],['Pico de caixa',ok?labels[max(cost)]:'—']]);
+ if(ok)barras(labels,cost,n=>fmt(n,2));else el('grafico').innerHTML='';
+ ranks(q.map((r,i)=>[labels[i],r[0],r[0]+' dias']),'Cenário sem impostos, tarifas ou spread adicional.');
+}
+function estimativas(){
+ const r=d.teste,labels=['Última cotação','Média de 5 dias','Média de 20 dias'],mae=r.map(x=>x[2]),best=mae.indexOf(Math.min(...mae));
+ headings('03   /   Teste temporal','Erro das estimativas','Erro absoluto médio por dólar','Reais por dólar  ·  Quanto menor a barra, menor o erro','Comparação dos métodos','Erros em R$ por US$ 1','Cada estimativa utiliza somente as cotações anteriores ao dia avaliado. O teste cobre outubro a dezembro de 2025 e não garante desempenho futuro.');
+ cards([['Menor erro',labels[best]],['Dias avaliados',r[0][1]],['MAE mínimo','R$ '+fmt(mae[best],5)],['Erro em US$ 10 mil','R$ '+fmt(10000*mae[best],2)]]);
+ barras(labels,mae,n=>fmt(n,5),best);
+ el('lateral').innerHTML='<table><thead><tr><th>Histórico</th><th>MAE</th><th>RMSE</th></tr></thead><tbody>'+r.map((v,i)=>'<tr><td>'+labels[i]+'</td><td>'+fmt(v[2],5)+'</td><td>'+fmt(v[3],5)+'</td></tr>').join('')+'</tbody></table><br><p>O MAE mede o erro absoluto médio. O RMSE dá maior peso aos desvios grandes.</p>';
+}
+function show(){
+ const i=Math.max(0,['#cotacoes','#caixa','#estimativas'].indexOf(location.hash));
+ for(let j=0;j<3;j++)el('n'+j).className=j===i?'active':'';
+ el('filtros').hidden=i!==0;el('compra').hidden=i!==1;el('res').className=i===1?'cards cash':'cards';
+ [cotacoes,caixa,estimativas][i]();
+}
+el('tri').onchange=cotacoes;el('usd').oninput=caixa;window.onhashchange=show;show();
+</script></body></html>

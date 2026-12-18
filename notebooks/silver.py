@@ -53,7 +53,6 @@ for tabela in ("origem", silver):
         raise ValueError(f"Chave repetida ou nula em {tabela}")
 
 merge = f"""MERGE INTO {silver} t USING recentes s ON t.{chave}=s.{chave}
-    
     WHEN MATCHED AND s.versao > t.versao THEN UPDATE SET *
     WHEN NOT MATCHED THEN INSERT *"""
 for i in (1,2):

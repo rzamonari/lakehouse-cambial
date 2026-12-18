@@ -7,12 +7,13 @@ variables:
 sync:
   exclude:
     - snapshot/**
+    - docs/images/**
     - dados/**
     - "*.zip"
 resources:
   dashboards:
     pleno:
-      display_name: Lakehouse Cambial | Pleno 2025
+      display_name: Lakehouse Cambial
       file_path: ./dashboards/pleno.lvdash.json
       warehouse_id: ${var.warehouse_id}
       embed_credentials: false

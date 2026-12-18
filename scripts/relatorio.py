@@ -26,11 +26,26 @@ def avaliar(cotacoes):
 def render():
     d = auditar()
     mensal = d["cambio_mensal"].sort_values("mes")
-    if mensal.mes.dt.month.tolist()!=list(range(1,13)):
+    if mensal.mes.dt.month.tolist() != list(range(1, 13)):
         raise ValueError("Faltam meses")
-    linhas = [[int(x.quantidade),float(x.media),float(x.minimo),float(x.maximo)] for x in mensal.itertuples()]
+    linhas = [
+        [int(x.quantidade), float(x.media), float(x.minimo), float(x.maximo)]
+        for x in mensal.itertuples()
+    ]
     dados = dict(
         m=linhas,
+        diario=[
+            [r.dia.strftime("%d/%m"), round(float(r.valor), 4)]
+            for r in d["cotacoes"].sort_values("dia").itertuples()
+        ],
+        trimestres=[
+            [int(r.quantidade), round(float(r.media), 6), float(r.custo_brl)]
+            for r in d["cambio_trimestral"].sort_values("trimestre").itertuples()
+        ],
+        faixas=[
+            [float(r.piso_brl), int(r.quantidade)]
+            for r in d["cambio_por_faixa"].sort_values("piso_brl").itertuples()
+        ],
         teste=avaliar(d["cotacoes"]),
         data=json.loads((ROOT / "manifest.json").read_text())["auditado_utc"][:10],
         tabelas=[
@@ -42,7 +57,7 @@ def render():
         Path(__file__)
         .with_name("relatorio.html")
         .read_text(encoding="utf8")
-        .replace("__DADOS__", json.dumps(dados, allow_nan=False))
+        .replace("__DADOS__", json.dumps(dados, allow_nan=False, default=float))
     )
 
 

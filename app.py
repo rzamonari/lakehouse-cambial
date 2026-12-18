@@ -4,7 +4,7 @@ import streamlit as st
 import altair as alt
 from scripts.auditar import auditar
 
-st.set_page_config(page_title="Lakehouse Cambial | 2025", layout="wide")
+st.set_page_config(page_title="Lakehouse Cambial", layout="wide")
 st.markdown(
     """<style>.block-container{max-width:1450px;padding-top:3rem}
 [data-testid="stMetric"]{border-top:3px solid #129483;padding:12px 0}
@@ -12,7 +12,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 dados = auditar()
-st.sidebar.caption("PLENO   /   LAKEHOUSE")
+st.sidebar.caption("LAKEHOUSE CAMBIAL")
 tema = st.sidebar.radio("Explorar", ["Câmbio", "Auditoria"])
 st.sidebar.divider()
 meses = "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split()

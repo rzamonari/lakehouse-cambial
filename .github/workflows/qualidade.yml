@@ -1,4 +1,4 @@
-name: Qualidade do Pleno
+name: Qualidade do Lakehouse Cambial
 on: [push, pull_request]
 permissions:
   contents: read
